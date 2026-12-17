@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Question {{ q.number }} of {{ total }}{% endblock %}
+{% block content %}
+<main class="page workspace" id="workspace" data-question="{{ q.number }}"
+      data-run-id="{{ passed.id if passed else '' }}">
+  <div class="tab-warning-modal" id="tab-warning-modal" role="alertdialog" aria-modal="true" hidden>
+    <div class="tab-warning-box">
+      <div class="tab-warning-icon">!</div>
+      <h2>Tab Switch Detected</h2>
+      <p id="tab-warning-text">Switching tabs or leaving the exam window is not allowed. This incident has been recorded and reported to staff.</p>
+      <button type="button" class="button primary" id="tab-warning-close">Return to Exam</button>
+    </div>
+  </div>
+  <section class="card">
+    <div class="question-head">
+      <h1>Q{{ q.number }}. {{ q.title }}</h1>
+      <span class="badge counter">Q{{ q.number }}/{{ total }}</span>
+      <span class="badge {{ q.difficulty|lower }}">{{ q.difficulty }}</span>
+      <span class="badge marks">{{ q.marks }} mark{{ "s" if q.marks != 1 }}</span>
+      <span class="timer-pill" id="exam-timer" data-remaining="{{ remaining_seconds }}" aria-live="off">
+        {{ "%02d:%02d"|format(remaining_seconds // 60, remaining_seconds % 60) }}
+      </span>
+      <span class="save-state" id="save-state" role="status"></span>
+    </div>
+    <progress max="{{ total }}" value="{{ solved }}" aria-label="Questions completed"></progress>
+    <p class="progress-text">{{ solved }} of {{ total }} completed · Topic: {{ q.title }}</p>
+    <p class="task">{{ q.task }}</p>
+
+    <div class="columns">
+      <div>
+        <h2>Original buggy program</h2>
+        <pre class="original" id="original">{{ q.buggy_code }}</pre>
+
+        <div class="editor-title">
+          <h2><label for="editor">Your code editor</label></h2>
+          <button type="button" class="link" id="reset-code">Reset to original</button>
+        </div>
+        <div class="editor">
+          <pre class="gutter" id="gutter" aria-hidden="true"></pre>
+          <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"
+                    autocorrect="off" wrap="off" maxlength="10000">{{ "\n" ~ code }}</textarea>
+        </div>
+        <p class="hint">Tab indents. Press Esc, then Tab, to leave the editor. Ctrl+Enter runs the code.</p>
+
+        <div class="actions">
+          <button type="button" class="button primary" id="run">{{ icon("play") }} <span>Run Code</span></button>
+          <button type="button" class="button submit" id="submit" {% if not passed %}disabled{% endif %}>
+            {{ icon("lock") }} <span>Submit Answer</span></button>
+        </div>
+      </div>
+
+      <div class="console" aria-live="polite">
+        <h2>Output</h2>
+        <div id="console" class="console-body {{ 'good' if passed }}">
+          <p class="console-title" id="console-title">{{ "Correct!" if passed else "Not run yet" }}</p>
+          <pre id="console-output">{{ passed.actual_output if passed else "Press Run Code to see the output." }}</pre>
+        </div>
+      </div>
+    </div>
+    <p class="banner {{ 'good' if passed else 'neutral' }}" id="banner" role="status">
+      {{ "Correct! You can submit your answer." if passed else "Fix the bug and run the code before submitting." }}</p>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student.js') }}"></script>{% endblock %}

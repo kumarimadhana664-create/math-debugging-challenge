@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+data/challenge.db*
+data/secret_key
+data/backups/

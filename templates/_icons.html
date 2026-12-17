@@ -1,0 +1,22 @@
+{% macro icon(name, cls="") -%}
+<svg class="icon {{ cls }}" viewBox="0 0 24 24" aria-hidden="true">
+{%- if name == "user" %}<circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c0-4.7 3.800-7.4 8.500-7.4s8.500 2.700 8.500 7.400z"/>
+{%- elif name == "id" %}<path fill-rule="evenodd" d="M3 6h6V3h6v3h6a1 1 0 011 1v13a1 1 0 01-1 1H3a1 1 0 01-1-1V7a1 1 0 011-1zm8-1v3h2V5zM5 11v2h6v-2zm0 4v2h6v-2zm9-4v6h5v-6z"/>
+{%- elif name == "dept" %}<path d="M12 3L1 8.500 12 14l9-4.500V16h2V8.500zM5 13v4c2 2.700 12 2.700 14 0v-4l-7 3.500z"/>
+{%- elif name == "year" %}<path d="M7 2h2v3h6V2h2v3h4v16H3V5h4zm-2 8v9h14v-9z"/>
+{%- elif name == "section" %}<path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/>
+{%- elif name == "arrow" %}<path d="M13 5l7 7-7 7-1.600-1.600 4.300-4.300H4v-2.200h11.700l-4.300-4.300z"/>
+{%- elif name == "check" %}<path d="M9.500 17.500L4 12l2-2 3.500 3.500L18 5l2 2z"/>
+{%- elif name == "cross" %}<path d="M6.400 4.500L12 10.100l5.600-5.600 1.900 1.900L13.900 12l5.600 5.600-1.900 1.900L12 13.900l-5.600 5.600-1.900-1.900L10.100 12 4.500 6.400z"/>
+{%- elif name == "play" %}<path d="M7 4l13 8-13 8z"/>
+{%- elif name == "lock" %}<path fill-rule="evenodd" d="M7 10V7a5 5 0 0110 0v3h2v11H5V10zm2 0h6V7a3 3 0 00-6 0z"/>
+{%- elif name == "logout" %}<path d="M4 3h9v5h-2V5H6v14h5v-3h2v5H4zm12 4l5 5-5 5-1.400-1.400L17.200 13H9v-2h8.200l-2.600-2.600z"/>
+{%- elif name == "list" %}<path fill-rule="evenodd" d="M4 3h16v18H4zm3 4v2h10V7zm0 4v2h10v-2zm0 4v2h6v-2z"/>
+{%- elif name == "bars" %}<path d="M4 11h4v9H4zm6-7h4v16h-4zm6 10h4v6h-4z"/>
+{%- elif name == "pie" %}<path d="M11 3a9 9 0 109 10h-9zm2-1v9h9a9 9 0 00-9-9z"/>
+{%- elif name == "key" %}<path fill-rule="evenodd" d="M8 7a5 5 0 014.800 3.500H23v3h-2v3h-3v-3h-5.200A5 5 0 118 7zm0 3.200a1.800 1.800 0 100 3.600 1.800 1.800 0 000-3.600z"/>
+{%- elif name == "download" %}<path d="M11 3h2v9.200l3.300-3.300 1.400 1.400L12 16l-5.700-5.700 1.400-1.400 3.300 3.300zM4 18h16v3H4z"/>
+{%- elif name == "clock" %}<path fill-rule="evenodd" d="M12 2a10 10 0 110 20 10 10 0 010-20zm-1 4v7l5 3 1-1.700-4-2.300V6z"/>
+{%- elif name == "shield" %}<path fill-rule="evenodd" d="M12 2l9 3v7c0 5-4 8.500-9 10-5-1.500-9-5-9-10V5zm-1.200 6v2.800H8v2.400h2.800V16h2.4v-2.800H16v-2.400h-2.800V8z"/>
+{%- endif %}</svg>
+{%- endmacro %}

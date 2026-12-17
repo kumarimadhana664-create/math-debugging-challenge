@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: math-debugging-challenge
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    envVars:
+      - key: ALLOW_SUBPROCESS_SANDBOX
+        value: "1"
+      - key: HTTPS
+        value: "1"
+      - key: BEHIND_PROXY
+        value: "1"
+      - key: MAX_PARALLEL_RUNS
+        value: "8"
+      - key: TIMEZONE_OFFSET_MINUTES
+        value: "330"
+      - key: STAFF_USERNAME
+        value: "staff"
+      - key: STAFF_PASSWORD
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false

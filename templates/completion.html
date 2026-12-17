@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block body_class %}soft{% endblock %}
+{% block content %}
+<main class="page">
+  <section class="card done">
+    <svg class="trophy" viewBox="0 0 220 160" aria-hidden="true">
+      <g class="confetti"><path d="M30 30l8 8M190 26l-8 9M22 90h11M188 92h12M60 12v10M160 10v11M40 126l8-6M178 128l-9-7"/></g>
+      <path class="cup-handle" d="M76 40H54c0 27 14 40 33 42M144 40h22c0 27-14 40-33 42"/>
+      <path class="cup" d="M72 24h76v36c0 26-17 44-38 44S72 86 72 60z"/>
+      <path class="cup" d="M100 100h20v24h-20z"/>
+      <path class="plinth" d="M82 122h56v20H82z"/>
+      <path class="star" d="M110 40l6 13 14 1.6-10.400 9.500 2.800 14L110 71l-12.400 7.100 2.800-14L90 54.600 104 53z"/>
+    </svg>
+    <h1>Competition Completed!</h1>
+    <p class="lead">Thank you for participating in the<br>Mathematics Debugging Challenge.</p>
+    <p class="recorded">{{ icon("check") }} Submission successfully recorded.</p>
+    {% if marks %}<div class="score"><span>Your Total Marks</span><strong>{{ marks.scored }} / {{ marks.total }}</strong></div>{% endif %}
+    <p class="muted">You can now log out. All answers are hidden.</p>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button primary" type="submit">{{ icon("logout") }} Logout</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

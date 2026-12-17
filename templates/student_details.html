@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block body_class %}soft{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<main class="register">
+  <section class="hero-panel">
+    <div class="hero-badge">First-Year Coding &amp; Math Contest</div>
+    <h2 class="hero-title">Debug.<br>Solve.<br>Advance.</h2>
+    <p class="hero-sub">Fix 25 Python math programs in 60 minutes. Each bug you solve unlocks the next challenge.</p>
+    <ul class="hero-features">
+      <li><span class="feat-dot"></span><strong>25</strong> sequential debugging challenges</li>
+      <li><span class="feat-dot"></span><strong>60-minute</strong> live countdown timer</li>
+      <li><span class="feat-dot"></span><strong>1-time</strong> enrollment login security</li>
+      <li><span class="feat-dot"></span><strong>Tab-switch</strong> monitoring enabled</li>
+    </ul>
+    <div class="chips"><span>&pi;</span><span>&sum;</span><span>&radic;x</span><span>def f(x):</span><span>&int;</span></div>
+  </section>
+  <section class="card register-card">
+    <div class="card-top-bar">
+      <div class="logo big">&lt;/&gt;</div>
+      <a class="staff-link" href="{{ url_for('staff_login') }}">Staff Login &rarr;</a>
+    </div>
+    <h1>Mathematics<br>Debugging Challenge</h1>
+    <p class="muted">First-Year Student Portal &middot; 25 Questions &middot; 60 Minutes</p>
+
+    {% if google_client_id %}
+    <div class="google-box" id="google-box">
+      {% if google_email %}
+      <div class="google-verified">
+        <span>Signed in with Google: <strong>{{ google_email }}</strong></span>
+      </div>
+      {% else %}
+      <div id="g_id_onload"
+           data-client_id="{{ google_client_id }}"
+           data-callback="handleGoogleSignIn"
+           data-auto_prompt="false"></div>
+      <div class="g_id_signin"
+           data-type="standard"
+           data-size="large"
+           data-theme="outline"
+           data-text="signin_with"
+           data-shape="rectangular"
+           data-logo_alignment="left"></div>
+      <div class="divider"><span>or enter your details below</span></div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('register') }}" novalidate id="register-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% set fields = [
+        ("full_name", "Full Name", "user", 60, "name"),
+        ("enrolment", "Enrolment Number (e.g. 25UAI083)", "id", 20, "off"),
+        ("department", "Department (e.g. AI & DS)", "dept", 60, "off")] %}
+      {% for name, label, symbol, size, auto in fields %}
+      <div class="field">
+        <label class="input {% if errors[name] %}invalid{% endif %}">{{ icon(symbol) }}
+          <span class="sr-only">{{ label }}</span>
+          <input name="{{ name }}" placeholder="{{ label }}" maxlength="{{ size }}" autocomplete="{{ auto }}"
+                 value="{{ values.get(name, '') }}" required>
+        </label>
+        <p class="field-error">{{ errors.get(name, '') }}</p>
+      </div>
+      {% endfor %}
+      <div class="row">
+        <div class="field">
+          <label class="input {% if errors.year %}invalid{% endif %}">{{ icon("year") }}
+            <span class="sr-only">Year</span>
+            <select name="year" required>
+              <option value="">Year</option>
+              {% for y in years %}<option value="{{ y }}" {% if values.get('year') == y %}selected{% endif %}>{{ y }} Year</option>{% endfor %}
+            </select>
+          </label>
+          <p class="field-error">{{ errors.get('year', '') }}</p>
+        </div>
+        <div class="field">
+          <label class="input {% if errors.section %}invalid{% endif %}">{{ icon("section") }}
+            <span class="sr-only">Section</span>
+            <select name="section" required>
+              <option value="">Section</option>
+              {% for s in sections %}<option value="{{ s }}" {% if values.get('section') == s %}selected{% endif %}>Section {{ s }}</option>{% endfor %}
+            </select>
+          </label>
+          <p class="field-error">{{ errors.get('section', '') }}</p>
+        </div>
+      </div>
+      <button class="button primary wide" type="submit">Start Challenge {{ icon("arrow") }}</button>
+    </form>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+{% if google_client_id %}
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+{% endblock %}

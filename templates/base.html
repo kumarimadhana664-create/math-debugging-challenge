@@ -1,0 +1,20 @@
+{% from "_icons.html" import icon %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Mathematics Debugging Challenge{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% block header %}
+  <header class="topbar">
+    <div class="brand"><span class="logo">&lt;/&gt;</span> Mathematics Debugging Challenge</div>
+    {% if student %}<div class="user-pill">{{ icon("user") }}<span>Hi, {{ student.full_name }}</span></div>{% endif %}
+  </header>
+{% endblock %}
+{% block content %}{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

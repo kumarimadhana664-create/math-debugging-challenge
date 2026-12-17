@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Staff sign in{% endblock %}
+{% block body_class %}soft{% endblock %}
+{% block content %}
+<main class="page">
+  <section class="card login">
+    <div class="shield">{{ icon("shield") }}</div>
+    <h1>Staff Sign In</h1>
+    <p class="muted">For the competition coordinator only.</p>
+    {% if no_staff %}<p class="banner">No staff account exists yet. Run <code>python database.py create-staff</code> on the server.</p>{% endif %}
+    {% if error %}<p class="banner" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="input">{{ icon("user") }}<span class="sr-only">Username</span>
+        <input name="username" placeholder="Username" autocomplete="username" required></label>
+      <label class="input">{{ icon("lock") }}<span class="sr-only">Password</span>
+        <input name="password" type="password" placeholder="Password" autocomplete="current-password" required></label>
+      <button class="button primary wide" type="submit">Sign In {{ icon("arrow") }}</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

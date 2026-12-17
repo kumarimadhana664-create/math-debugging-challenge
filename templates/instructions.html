@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<main class="page">
+  <section class="card instructions">
+    <div>
+      <h1><span class="info">i</span> Instructions</h1>
+      <ul class="checklist">
+        {% for text in [
+          "There are " ~ total ~ " debugging questions in total.",
+          "Find the bug in each Python program.",
+          "Correct the buggy code.",
+          "Run the program.",
+          "You can submit only after the program runs successfully and its output is correct.",
+          "Questions must be completed in order.",
+          "You cannot skip a question. If there is an error, you cannot move to the next one.",
+          "Your work is saved automatically. Keep the output labels exactly as they are."] %}
+        <li><span class="tick">{{ icon("check") }}</span>{{ text }}</li>
+        {% endfor %}
+      </ul>
+      <form method="post" action="{{ url_for('start') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button primary wide" type="submit">Start Questions {{ icon("arrow") }}</button>
+      </form>
+    </div>
+    <svg class="laptop" viewBox="0 0 260 180" aria-hidden="true">
+      <path class="spark" d="M24 40l18 10M46 18l8 20M14 70h18"/>
+      <rect class="screen" x="62" y="20" width="164" height="112" rx="10"/>
+      <rect class="glass" x="72" y="30" width="144" height="92" rx="4"/>
+      <text x="144" y="72" class="code-big">&lt;/&gt;</text>
+      <text x="144" y="104" class="code-small">python ∑ π √</text>
+      <path class="base" d="M40 134h208l-14 22H54z"/>
+    </svg>
+  </section>
+</main>
+{% endblock %}

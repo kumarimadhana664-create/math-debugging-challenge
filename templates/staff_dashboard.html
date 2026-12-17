@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Staff Panel{% endblock %}
+{% block body_class %}staff{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="staff-layout">
+  <nav class="sidebar">
+    <div class="panel-name">{{ icon("shield", "big") }}<strong>Staff Panel</strong><small>{{ staff.username }}</small></div>
+    {% for key, label, symbol in [("submissions","All Submissions","list"), ("results","Results","bars"),
+         ("analytics","Analytics","pie"), ("answers","Answer Key","key"), ("download","Download Report","download")] %}
+    <a href="{{ url_for('staff_dashboard', tab=key) }}" {% if tab == key %}class="active" aria-current="page"{% endif %}>{{ icon(symbol) }} {{ label }}</a>
+    {% endfor %}
+    <form method="post" action="{{ url_for('staff_logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">{{ icon("logout") }} Logout</button>
+    </form>
+  </nav>
+
+  <main class="staff-main">
+    <div class="staff-head">
+      <h1>{{ {"submissions":"All Student Submissions","results":"Student Results","analytics":"Question-wise Performance","answers":"Answer Key","download":"Download Report"}[tab] }}</h1>
+      <span class="badge total">Total Students: {{ stats.registered }}</span>
+      <a class="button primary small" href="{{ url_for('staff_export', report='all', kind='xlsx') }}">{{ icon("download") }} Export Excel</a>
+    </div>
+
+    {% if sandbox_problem %}<p class="banner" role="alert">{{ sandbox_problem }}</p>{% endif %}
+    {% for message in get_flashed_messages() %}<p class="banner good" role="status">{{ message }}</p>{% endfor %}
+
+    <dl class="stats">
+      {% for label, value, symbol, tone in [
+          ("Registered", stats.registered, "user", ""), ("Completed", stats.completed, "check", "good"),
+          ("In progress", stats.in_progress, "clock", "wait"), ("Not started", stats.not_started, "lock", ""),
+          ("Total submissions", stats.submissions, "list", ""), ("Code runs", stats.runs, "play", ""),
+          ("Failed runs", stats.errors, "cross", "bad")] %}
+      <div class="stat {{ tone }}">{{ icon(symbol) }}<dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+
+    {% if tab in ("submissions", "results", "answers") %}
+    <form class="filters" method="get" id="filters">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      {% if tab != "answers" %}
+      <label>Name or enrolment number<input type="search" name="q" value="{{ filters.q }}" placeholder="Search"></label>
+      {% endif %}
+      {% if tab != "results" %}
+      <label>Question<select name="question"><option value="">All</option>
+        {% for n in numbers %}<option value="{{ n }}" {% if filters.question == n %}selected{% endif %}>Q{{ n }}</option>{% endfor %}</select></label>
+      {% endif %}
+      {% if tab == "submissions" %}
+      <label>Status<select name="status">
+        {% for v, t in [("", "All"), ("correct", "Correct"), ("incorrect", "Incorrect")] %}<option value="{{ v }}" {% if filters.status == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+      <label>Show<select name="view">
+        {% for v, t in [("latest", "Latest per student and question"), ("submitted", "Submitted answers only"), ("all", "Every run")] %}<option value="{{ v }}" {% if filters.view == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+      {% endif %}
+      <button class="button primary small" type="submit">Apply</button>
+      <a href="{{ url_for('staff_dashboard', tab=tab) }}">Clear</a>
+    </form>
+    {% endif %}
+
+    {% if tab == "submissions" %}
+      <p class="muted">{{ count }} row{{ "s" if count != 1 }}</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Name</th><th>Enrolment</th><th>Question</th><th>Submitted Code</th><th>Status</th><th>Marks</th><th>Date and time</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr><td>{{ offset + loop.index }}</td><td>{{ r.full_name }}</td><td>{{ r.enrolment }}</td><td>Q{{ r.question_number }}</td>
+            <td><button type="button" class="pill view-code" data-id="{{ r.id }}">view code</button></td>
+            <td><span class="status {{ 'good' if r.status == 'correct' else 'bad' }}">{{ icon("check" if r.status == "correct" else "cross") }} {{ status_labels[r.status] }}</span>
+              {% if r.status == "correct" and not r.submitted %}<small>(not submitted)</small>{% endif %}</td>
+            <td>{{ r.marks_awarded }} / {{ r.marks }}</td><td>{{ (r.submitted_at or r.run_at)|localtime }}</td></tr>
+        {% else %}<tr><td colspan="8" class="empty">No submissions match.</td></tr>{% endfor %}
+        </tbody></table></div>
+      {% if pages > 1 %}<div class="pager">
+        {% if page > 1 %}<a href="{{ url_for('staff_dashboard', tab=tab, q=filters.q, question=filters.question, status=filters.status, view=filters.view, page=page-1) }}">Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if page < pages %}<a href="{{ url_for('staff_dashboard', tab=tab, q=filters.q, question=filters.question, status=filters.status, view=filters.view, page=page+1) }}">Next</a>{% endif %}
+      </div>{% endif %}
+
+    {% elif tab == "results" %}
+      <p class="muted">Listed by enrolment number. Maximum marks: {{ total_marks }}.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Enrolment</th><th>Department</th><th>Year</th><th>Section</th><th>Solved</th><th>Marks</th><th>Tab Switches</th><th>Status</th><th>Completed at</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for s in students %}
+          <tr><td>{{ s.full_name }}</td><td>{{ s.enrolment }}</td><td>{{ s.department }}</td><td>{{ s.year }}</td><td>{{ s.section }}</td>
+            <td>{{ s.solved }} / {{ numbers|length }}</td><td><strong>{{ s.score }}</strong> / {{ total_marks }}</td>
+            <td>{% if s.tab_switches > 0 %}<span class="badge warn">{{ s.tab_switches }}</span>{% else %}0{% endif %}</td>
+            <td>{{ "Completed" if s.completed_at else ("In progress" if s.started_at else "Not started") }}</td>
+            <td>{{ s.completed_at|localtime }}</td>
+            <td class="row-actions">
+              <a class="pill" href="{{ url_for('staff_dashboard', tab='submissions', q=s.enrolment) }}">answers</a>
+              <form method="post" action="{{ url_for('staff_reentry', student_id=s.id) }}" data-confirm="Allow {{ s.full_name }} to re-enter? Their current browser will be signed out.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="pill">{{ "re-entry pending" if s.allow_reentry else "allow re-entry" }}</button></form>
+              <form method="post" action="{{ url_for('staff_delete', student_id=s.id) }}" data-confirm="Permanently delete {{ s.full_name }} and all their answers?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="pill danger">delete</button></form>
+            </td></tr>
+        {% else %}<tr><td colspan="10" class="empty">No students match.</td></tr>{% endfor %}
+        </tbody></table></div>
+
+    {% elif tab == "analytics" %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Question</th><th>Topic</th><th>Difficulty</th><th>Marks</th><th>Students attempted</th><th>Solved</th><th>Solve rate</th><th>Runs</th><th>Failed runs</th></tr></thead>
+        <tbody>
+        {% for p in performance %}
+          <tr><td>Q{{ p.number }}</td><td>{{ p.title }}</td><td>{{ p.difficulty }}</td><td>{{ p.marks }}</td><td>{{ p.attempted }}</td><td>{{ p.solved }}</td>
+            <td>{% if p.attempted %}<progress max="{{ p.attempted }}" value="{{ p.solved }}"></progress> {{ (100 * p.solved / p.attempted)|round|int }}%{% else %}—{% endif %}</td>
+            <td>{{ p.runs }}</td><td>{{ p.failed }}</td></tr>
+        {% endfor %}
+        </tbody></table></div>
+
+    {% elif tab == "answers" %}
+      {% for a in answers %}
+      <details class="card answer" {% if filters.question %}open{% endif %}>
+        <summary>Q{{ a.number }}. {{ a.title }} <span class="muted">{{ a.difficulty }} · {{ a.marks }} mark{{ "s" if a.marks != 1 }}</span></summary>
+        <p>{{ a.task }}</p>
+        <p><strong>Bug type:</strong> {{ a.bug_type }}</p>
+        <p><strong>Explanation:</strong> {{ a.explanation }}</p>
+        <p><strong>Symptom:</strong> {{ a.symptom }}</p>
+        <div class="columns even">
+          <div><h3>Original buggy program</h3><pre class="code">{{ a.buggy_code }}</pre></div>
+          <div><h3>Corrected program</h3><pre class="code">{{ a.corrected_code }}</pre></div>
+        </div>
+        <h3>Expected output</h3><pre class="code">{{ a.expected_output }}</pre>
+      </details>
+      {% endfor %}
+
+    {% else %}
+      <section class="card downloads">
+        <p><strong>Excel workbook</strong> with two sheets: Results and Submissions.</p>
+        <a class="button primary" href="{{ url_for('staff_export', report='all', kind='xlsx') }}">{{ icon("download") }} Download Excel</a>
+        <p><strong>CSV files</strong></p>
+        <a class="button outline" href="{{ url_for('staff_export', report='results', kind='csv') }}">Results CSV (one row per student)</a>
+        <a class="button outline" href="{{ url_for('staff_export', report='submissions', kind='csv') }}">Submissions CSV (every run)</a>
+      </section>
+    {% endif %}
+  </main>
+</div>
+
+<dialog id="code-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="pill" id="dialog-close">close</button></div>
+  <p id="dialog-meta" class="muted"></p>
+  <div class="columns even">
+    <div><h3>Submitted code</h3><pre class="code" data-field="source_code"></pre></div>
+    <div><h3>Corrected program</h3><pre class="code" data-field="corrected_code"></pre></div>
+    <div><h3>Student's actual output</h3><pre class="code" data-field="actual_output"></pre>
+      <h3>Error message</h3><pre class="code" data-field="error_output"></pre></div>
+    <div><h3>Expected output</h3><pre class="code" data-field="expected_output"></pre></div>
+  </div>
+  <h3>Original buggy program</h3><pre class="code" data-field="buggy_code"></pre>
+  <p><strong>Bug type:</strong> <span data-field="bug_type"></span></p>
+  <p><strong>Explanation:</strong> <span data-field="explanation"></span></p>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/staff.js') }}"></script>{% endblock %}
