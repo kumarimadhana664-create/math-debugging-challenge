@@ -249,7 +249,6 @@ def register_routes(app):
         values = {}
         if session.get("google_name"):
             values["full_name"] = session["google_name"]
-        values["year"] = "I"
         return render_template(
             "student_details.html",
             errors={},
