@@ -213,35 +213,46 @@ def _run(source):
 
 
 _SUBPROCESS_RUNNER = """
-import builtins, sys
+import ast, builtins, sys
+
 ALLOWED_MODULES = {
     "math", "cmath", "decimal", "fractions", "statistics", "random",
     "itertools", "functools", "collections", "operator", "string", "re",
     "bisect", "heapq", "array", "copy", "typing", "dataclasses", "enum",
     "numpy", "sympy",
 }
-_real_import = builtins.__import__
-def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
-    root = name.split(".", 1)[0]
-    if root not in ALLOWED_MODULES:
-        raise ImportError(f"Module '{name}' is not allowed in the math sandbox.")
-    return _real_import(name, globals, locals, fromlist, level)
+BLOCKED_CALLS = {"open", "eval", "exec", "compile", "__import__", "breakpoint", "input"}
 
-builtins.__import__ = _safe_import
-for blocked in ("open", "eval", "exec", "compile", "__import__"):
-    if blocked != "__import__" and hasattr(builtins, blocked):
-        delattr(builtins, blocked)
+code = sys.stdin.read()
+tree = ast.parse(code, "<stdin>", "exec")
+for node in ast.walk(tree):
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            root = alias.name.split(".", 1)[0]
+            if root not in ALLOWED_MODULES:
+                raise ImportError(f"Module '{alias.name}' is not allowed.")
+    elif isinstance(node, ast.ImportFrom) and node.module:
+        root = node.module.split(".", 1)[0]
+        if root not in ALLOWED_MODULES:
+            raise ImportError(f"Module '{node.module}' is not allowed.")
+    elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        if node.func.id in BLOCKED_CALLS:
+            raise PermissionError(f"Function '{node.func.id}()' is not allowed.")
 
 try:
     import resource
     limit_sec = int(sys.argv[1])
     resource.setrlimit(resource.RLIMIT_CPU, (limit_sec, limit_sec))
-    resource.setrlimit(resource.RLIMIT_AS, (256 * 1024 * 1024, 256 * 1024 * 1024))
 except Exception:
     pass
 
-code = sys.stdin.read()
-exec(compile(code, "<stdin>", "exec"), {"__name__": "__main__", "__builtins__": builtins})
+_real_compile = builtins.compile
+_real_exec = builtins.exec
+_safe_builtins = builtins.__dict__.copy()
+for _blocked in ("open", "eval", "exec", "compile", "breakpoint", "input"):
+    _safe_builtins.pop(_blocked, None)
+
+_real_exec(_real_compile(tree, "<stdin>", "exec"), {"__name__": "__main__", "__builtins__": _safe_builtins})
 """
 
 
